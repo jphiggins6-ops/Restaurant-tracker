@@ -48,7 +48,7 @@ export function topDishes(dishes: Dish[], limit = 5): { name: string; rating?: n
     .map((g) => ({
       name: g.name,
       count: g.count,
-      rating: g.ratings.length ? Math.round((g.ratings.reduce((a, b) => a + b, 0) / g.ratings.length) * 10) / 10 : undefined,
+      rating: g.ratings.length ? Math.round((g.ratings.reduce((a, b) => a + b, 0) / g.ratings.length) * 100) / 100 : undefined,
     }))
     .sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || b.count - a.count || a.name.localeCompare(b.name))
     .slice(0, limit);

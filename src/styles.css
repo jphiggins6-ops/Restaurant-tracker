@@ -407,10 +407,30 @@ input[type='checkbox'] {
   vertical-align: middle;
 }
 
+.stars-editor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stars-track {
+  display: inline-flex;
+}
+
+.stars-input {
+  width: 4.6em;
+  min-height: 36px;
+  padding: 4px 8px;
+  text-align: center;
+  font-weight: 700;
+}
+
 .stars.interactive {
   gap: 0;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   border-radius: 6px;
   padding: 2px;
   margin: -2px;

@@ -100,7 +100,7 @@ export function formatDate(iso?: string): string {
 }
 
 export function formatRating(r?: number): string {
-  return r == null ? '' : r.toFixed(1).replace(/\.0$/, '');
+  return r == null ? '' : String(Math.round(r * 100) / 100);
 }
 
 export function parseTags(input: string): string[] {
