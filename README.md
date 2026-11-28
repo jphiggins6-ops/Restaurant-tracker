@@ -65,6 +65,12 @@ src/
 
 ## Deploying (GitHub Pages)
 
-The workflow in `.github/workflows/deploy.yml` runs the tests and publishes the app on every push to `main`. One-time setup: in the repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**. The site then lives at `https://<your-user>.github.io/<repo-name>/`.
+`.github/workflows/deploy.yml` runs the tests on every push. Pushes to the repository's default branch are also published to GitHub Pages, at `https://jphiggins6-ops.github.io/Restaurant-tracker/`.
+
+One-time setup:
+
+1. GitHub Pages needs a **public** repository, unless you have GitHub Pro. To make it public: **Settings → General → Danger Zone → Change visibility → Public**. Only the app's code becomes public. Your restaurants, notes and photos are stored on your own devices and are never in this repository.
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+3. Run the workflow again: **Actions → Test and deploy to GitHub Pages → Run workflow**. Or just push a change.
 
 The build uses relative paths, so the same `dist/` folder also works on Netlify, Vercel, Cloudflare Pages or any static host.

@@ -1,8 +1,9 @@
 name: Test and deploy to GitHub Pages
 
+# Runs the tests on every push and pull request. Pushes to the repository's default branch
+# are also published to GitHub Pages (once Pages is turned on in Settings → Pages).
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -18,6 +19,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.pages.outputs.deploy }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,13 +34,29 @@ jobs:
           # Optional: add a repository secret named GOOGLE_MAPS_API_KEY to build the key into the site,
           # so nobody has to paste it into Settings. Restrict the key to your Pages URL in Google Cloud.
           VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
-      - if: github.event_name != 'pull_request'
+
+      - name: Check that GitHub Pages is turned on
+        id: pages
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build_type=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || true)
+          if [ "$build_type" = "workflow" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$build_type" ]; then
+            echo "::warning title=Pages source::In Settings → Pages, set Source to \"GitHub Actions\", then run this workflow again."
+          else
+            echo "::notice title=GitHub Pages is off::Turn it on in Settings → Pages (Source: GitHub Actions), then run this workflow again. The app was built and tested."
+          fi
+
+      - if: steps.pages.outputs.deploy == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: needs.build.outputs.deploy == 'true'
     needs: build
     runs-on: ubuntu-latest
     environment:
